@@ -10,8 +10,17 @@ namespace PrinterToolApp
         public Form1()
         {
             InitializeComponent();
+            
+            // Validasi expiry date
+            if (!CheckApplicationExpiry())
+            {
+                Application.Exit();
+                return;
+            }
+            
             LoadPrinters();
             UpdateAdminStatus();
+            InitializeTipsContent();
         }
 
         /// <summary>
@@ -35,6 +44,66 @@ namespace PrinterToolApp
         }
 
         /// <summary>
+        /// Inisialisasi konten tips dan info error
+        /// </summary>
+        private void InitializeTipsContent()
+        {
+            txtTips.Text = "💡 TIPS & PANDUAN SINGKAT\r\n\r\n" +
+                "✓ Aplikasi ini memerlukan hak Administrator untuk menyimpan paper size secara permanen\r\n\r\n" +
+                "✓ Paper size \"Label Kopi (40x30)\" akan ditambahkan otomatis saat pertama kali dijalankan\r\n\r\n" +
+                "✓ Centang \"Simpan permanen\" untuk menyimpan ke Windows Registry\r\n\r\n" +
+                "✓ Gunakan tombol \"Edit Selected\" untuk mengubah ukuran kertas yang sudah ada\r\n\r\n" +
+                "✓ Tombol \"Delete Paper Size\" akan muncul saat memilih paper size\r\n\r\n\r\n" +
+                "⚠️ INFO ERROR UMUM\r\n\r\n" +
+                "• \"Akses registry ditolak\"\r\n" +
+                "  → Jalankan aplikasi sebagai Administrator\r\n\r\n" +
+                "• \"Printer tidak ditemukan\"\r\n" +
+                "  → Install driver 4BARCODE terlebih dahulu\r\n\r\n" +
+                "• \"Gagal menambahkan paper size\"\r\n" +
+                "  → Restart Print Spooler service\r\n\r\n" +
+                "• Paper size tidak muncul\r\n" +
+                "  → Restart aplikasi atau refresh printer list\r\n\r\n" +
+                "• UAC prompt tidak muncul\r\n" +
+                "  → Klik kanan exe → Run as administrator\r\n\r\n\r\n" +
+                "💻 KOMPATIBILITAS WINDOWS\r\n\r\n" +
+                "Aplikasi ini berjalan di:\r\n" +
+                "• Windows 11 (semua versi)\r\n" +
+                "• Windows 10 (v1607 atau lebih baru)\r\n" +
+                "• Windows 8.1\r\n" +
+                "• Windows 7 SP1 (dengan .NET 4.7.2)\r\n" +
+                "• Windows Server 2019/2016/2012 R2\r\n\r\n" +
+                "Persyaratan: .NET Framework 4.7.2\r\n\r\n\r\n" +
+                "📞 KONTAK & SUPPORT\r\n\r\n" +
+                "Untuk penambahan fitur atau perubahan,\r\n" +
+                "silakan hubungi Team Dev Iware";
+        }
+
+        /// <summary>
+        /// Validasi expiry date aplikasi
+        /// </summary>
+        private bool CheckApplicationExpiry()
+        {
+            DateTime expiryDate = new DateTime(2025, 12, 31, 23, 59, 59);
+            DateTime currentDate = DateTime.Now;
+
+            if (currentDate > expiryDate)
+            {
+                MessageBox.Show(
+                    "⚠️ APLIKASI EXPIRED\n\n" +
+                    "Aplikasi ini telah melewati masa berlaku (31 Desember 2025).\n\n" +
+                    "Silakan update ke versi terbaru.\n" +
+                    "Hubungi: Team Dev Iware\n\n" +
+                    "Aplikasi akan ditutup.",
+                    "Expired - Printer Management Tool",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
         /// Load daftar printer yang terinstall (hanya target printer)
         /// </summary>
         /// <summary>
@@ -55,6 +124,9 @@ namespace PrinterToolApp
                     
                     labelPrinterCount.Text = $"Printer ditemukan: {PrinterManager.TARGET_PRINTER_NAME}";
                     labelPrinterCount.ForeColor = System.Drawing.Color.Green;
+
+                    // Cek dan tambah paper size default jika belum ada
+                    CheckAndAddDefaultPaperSize();
                 }
                 else
                 {
@@ -168,6 +240,53 @@ namespace PrinterToolApp
                     MessageBox.Show($"Tidak dapat membuka browser.\n\nSilakan buka manual:\n{PrinterManager.DRIVER_DOWNLOAD_URL}",
                         "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
+            }
+        }
+
+        /// <summary>
+        /// Cek dan tambahkan ukuran kertas default "Label Kopi" jika belum ada
+        /// </summary>
+        private void CheckAndAddDefaultPaperSize()
+        {
+            // Hanya jalankan jika running as Administrator
+            if (!PaperSizeManager.IsRunningAsAdministrator())
+            {
+                return;
+            }
+
+            const string PAPER_NAME = "Label Kopi";
+            const double WIDTH_MM = 40.0;
+            const double HEIGHT_MM = 30.0;
+
+            try
+            {
+                string printerName = PrinterManager.TARGET_PRINTER_NAME;
+                
+                // Cek apakah paper size sudah ada di driver 4BARCODE
+                if (!PaperSizeManager.Check4BARCODEPaperSizeExists(printerName, PAPER_NAME))
+                {
+                    // Tambahkan paper size
+                    bool success = PaperSizeManager.AddPermanentPaperSize(PAPER_NAME, WIDTH_MM, HEIGHT_MM);
+
+                    if (success)
+                    {
+                        MessageBox.Show(
+                            $"Fitur Auto-Add:\n\n" +
+                            $"Ukuran kertas '{PAPER_NAME}' ({WIDTH_MM}mm x {HEIGHT_MM}mm) belum ditemukan.\n" +
+                            $"Sistem telah menambahkannya secara otomatis ke Windows Registry.",
+                            "Auto-Configuration",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Information);
+                        
+                        // Refresh list jika perlu
+                        LoadPaperSizes();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                // Silent fail atau log error, jangan ganggu flow utama user terlalu parah
+                Console.WriteLine($"Gagal auto-add paper size: {ex.Message}");
             }
         }
 
@@ -559,12 +678,25 @@ namespace PrinterToolApp
             string changelog = 
                 $"Printer Management Tool v{version}\n\n" +
                 "Changelog:\n" +
+                "- v1.2.0: Fixed auto-add bug - Label Kopi tidak lagi dibuat berulang\n" +
+                "- v1.2.0: Enforced Administrator mode - UAC prompt otomatis\n" +
+                "- v1.1.0: Added 'Label Kopi Paper Size 40x30' auto-add feature\n" +
                 "- v1.1.0: Added 'Delete Paper Size' feature\n" +
                 "- v1.1.0: Fixed registry binary structure for 4BARCODE printer\n" +
                 "- v1.1.0: Added permanent registry storage support\n" +
-                "- v1.0.0: Initial release";
+                "- v1.0.0: Initial release\n\n" +
+                "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+                "👥 DEVELOPMENT TEAM\n\n" +
+                "Team Dev Iware:\n" +
+                "• Agus TS\n" +
+                "• Bowi S\n" +
+                "• AI Assistant\n\n" +
+                "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+                "⚠️ LISENSI & SUPPORT\n\n" +
+                "Aplikasi ini berlaku sampai: 31 Desember 2025\n" +
+                "Untuk update versi terbaru, hubungi Team Dev Iware";
 
-            MessageBox.Show(changelog, "About", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(changelog, $"About - Printer Management Tool v{version}", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void btnCancelEdit_Click(object sender, EventArgs e)

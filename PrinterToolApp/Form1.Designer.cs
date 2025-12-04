@@ -39,6 +39,8 @@ namespace PrinterToolApp
             this.btnEditPaperSize = new System.Windows.Forms.Button();
             this.listBoxPaperSizes = new System.Windows.Forms.ListBox();
             this.btnAbout = new System.Windows.Forms.Button();
+            this.groupBoxTips = new System.Windows.Forms.GroupBox();
+            this.txtTips = new System.Windows.Forms.TextBox();
             this.groupBoxAddPaperSize = new System.Windows.Forms.GroupBox();
             this.numHeight = new System.Windows.Forms.NumericUpDown();
             this.numWidth = new System.Windows.Forms.NumericUpDown();
@@ -59,6 +61,7 @@ namespace PrinterToolApp
             this.label5 = new System.Windows.Forms.Label();
             this.txtEditPaperName = new System.Windows.Forms.TextBox();
             this.label6 = new System.Windows.Forms.Label();
+            this.groupBoxTips.SuspendLayout();
             this.groupBoxPrinters.SuspendLayout();
             this.groupBoxPaperSizes.SuspendLayout();
             this.groupBoxAddPaperSize.SuspendLayout();
@@ -195,6 +198,33 @@ namespace PrinterToolApp
             this.btnAbout.Text = "About";
             this.btnAbout.UseVisualStyleBackColor = true;
             this.btnAbout.Click += new System.EventHandler(this.btnAbout_Click);
+            // 
+            // groupBoxTips
+            // 
+            this.groupBoxTips.Controls.Add(this.txtTips);
+            this.groupBoxTips.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.groupBoxTips.Location = new System.Drawing.Point(531, 330);
+            this.groupBoxTips.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.groupBoxTips.Name = "groupBoxTips";
+            this.groupBoxTips.Padding = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.groupBoxTips.Size = new System.Drawing.Size(445, 280);
+            this.groupBoxTips.TabIndex = 11;
+            this.groupBoxTips.TabStop = false;
+            this.groupBoxTips.Text = "💡 Tips \u0026 Info";
+            // 
+            // txtTips
+            // 
+            this.txtTips.BackColor = System.Drawing.SystemColors.Info;
+            this.txtTips.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.txtTips.Location = new System.Drawing.Point(12, 27);
+            this.txtTips.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.txtTips.Multiline = true;
+            this.txtTips.Name = "txtTips";
+            this.txtTips.ReadOnly = true;
+            this.txtTips.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
+            this.txtTips.Size = new System.Drawing.Size(421, 240);
+            this.txtTips.TabIndex = 0;
+            this.txtTips.TabStop = false;
             // 
             // groupBoxAddPaperSize
             // 
@@ -359,11 +389,11 @@ namespace PrinterToolApp
             this.groupBoxEditPaperSize.Controls.Add(this.txtEditPaperName);
             this.groupBoxEditPaperSize.Controls.Add(this.label6);
             this.groupBoxEditPaperSize.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.groupBoxEditPaperSize.Location = new System.Drawing.Point(531, 330);
+            this.groupBoxEditPaperSize.Location = new System.Drawing.Point(531, 15);
             this.groupBoxEditPaperSize.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.groupBoxEditPaperSize.Name = "groupBoxEditPaperSize";
             this.groupBoxEditPaperSize.Padding = new System.Windows.Forms.Padding(4, 4, 4, 4);
-            this.groupBoxEditPaperSize.Size = new System.Drawing.Size(445, 345);
+            this.groupBoxEditPaperSize.Size = new System.Drawing.Size(445, 308);
             this.groupBoxEditPaperSize.TabIndex = 3;
             this.groupBoxEditPaperSize.TabStop = false;
             this.groupBoxEditPaperSize.Text = "Edit Paper Size";
@@ -504,6 +534,7 @@ namespace PrinterToolApp
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(992, 690);
             this.Controls.Add(this.btnAbout);
+            this.Controls.Add(this.groupBoxTips);
             this.Controls.Add(this.groupBoxEditPaperSize);
             this.Controls.Add(this.groupBoxAddPaperSize);
             this.Controls.Add(this.groupBoxPaperSizes);
@@ -515,6 +546,8 @@ namespace PrinterToolApp
             this.Name = "Form1";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Printer Management Tool - Detect Printers & Add Paper Sizes";
+            this.groupBoxTips.ResumeLayout(false);
+            this.groupBoxTips.PerformLayout();
             this.groupBoxPrinters.ResumeLayout(false);
             this.groupBoxPrinters.PerformLayout();
             this.groupBoxPaperSizes.ResumeLayout(false);
@@ -563,5 +596,7 @@ namespace PrinterToolApp
         private System.Windows.Forms.CheckBox chkPermanent;
         private System.Windows.Forms.CheckBox chkEditPermanent;
         private System.Windows.Forms.Button btnDeletePaperSize;
+        private System.Windows.Forms.GroupBox groupBoxTips;
+        private System.Windows.Forms.TextBox txtTips;
     }
 }

@@ -809,6 +809,52 @@ namespace PrinterToolApp
             }
         }
 
+        /// <summary>
+        /// DRIVER-SPECIFIC: Cek apakah paper size sudah ada di 4BARCODE PrinterDriverData\FORMS
+        /// </summary>
+        public static bool Check4BARCODEPaperSizeExists(string printerName, string paperName)
+        {
+            try
+            {
+                string registryPath = $@"SYSTEM\CurrentControlSet\Control\Print\Printers\{printerName}\PrinterDriverData";
+
+                using (RegistryKey driverDataKey = Registry.LocalMachine.OpenSubKey(registryPath, false))
+                {
+                    if (driverDataKey == null) return false;
+
+                    byte[] existingForms = driverDataKey.GetValue("FORMS") as byte[];
+                    if (existingForms == null || existingForms.Length < 4) return false;
+
+                    // Header is 0 bytes (based on analysis)
+                    int entrySize = 112;
+                    int headerSize = 0;
+
+                    // Iterate through entries
+                    int totalEntries = (existingForms.Length - headerSize) / entrySize;
+
+                    for (int i = 0; i < totalEntries; i++)
+                    {
+                        int offset = headerSize + (i * entrySize);
+
+                        // Read name (Offset 4, 64 bytes)
+                        // Skip first 4 bytes (Entry Header)
+                        string entryName = System.Text.Encoding.Unicode.GetString(existingForms, offset + 4, 64).TrimEnd('\0');
+
+                        if (entryName.Equals(paperName, StringComparison.OrdinalIgnoreCase))
+                        {
+                            return true; // Found!
+                        }
+                    }
+
+                    return false; // Not found
+                }
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         #endregion
     }
 }
